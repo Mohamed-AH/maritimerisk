@@ -63,6 +63,7 @@ header{
 }
 #map{flex:1;background:#0b1826}
 .leaflet-container{background:#0b1826;font-family:'Inter',sans-serif}
+.osm-dark{filter:invert(1) hue-rotate(180deg) brightness(.75) contrast(.9) saturate(.5)}
 
 /* ================= HEADER ================= */
 .brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
@@ -428,10 +429,27 @@ const map = L.map('map', {
 });
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a> · AIS: sim / aisstream.io',
-  subdomains: 'abcd', maxZoom: 12,
+// Basemap: Esri Dark Gray Canvas (no API key). CARTO's free tiles now require a key.
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+const baseLayer = L.tileLayer(ESRI + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ · &copy; OpenStreetMap contributors · AIS: sim / aisstream.io',
+  maxZoom: 12,
 }).addTo(map);
+const labelLayer = L.tileLayer(ESRI + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 12, opacity: 0.9,
+}).addTo(map);
+
+// Fallback: if Esri tiles keep failing (blocked / offline), use OSM tinted dark via CSS.
+let baseErrors = 0, baseLoaded = false;
+baseLayer.on('tileload', () => { baseLoaded = true; });
+baseLayer.on('tileerror', () => {
+  if (baseLoaded || ++baseErrors < 4) return;
+  map.removeLayer(baseLayer); map.removeLayer(labelLayer);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · AIS: sim / aisstream.io',
+    maxZoom: 12, className: 'osm-dark',
+  }).addTo(map).bringToBack();
+});
 
 // OpenSeaMap nautical marks (buoys, lights) for realism
 L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {

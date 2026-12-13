@@ -12,7 +12,7 @@ realistic looks.
 ## Running
 
 Open `index.html` in a browser — no build step, no server required. Internet
-access is needed for the basemap tiles (CARTO / OpenSeaMap) and the Leaflet
+access is needed for the basemap tiles (Esri / OpenSeaMap) and the Leaflet
 CDN.
 
 ## Data
@@ -30,7 +30,7 @@ CDN.
 
 | Section | What it does |
 |---|---|
-| Map layer | Leaflet + CARTO dark tiles + OpenSeaMap seamarks; TSS lanes, anchorages, GNSS-interference zone, port markers |
+| Map layer | Leaflet + Esri Dark Gray tiles (OSM fallback) + OpenSeaMap seamarks; TSS lanes, anchorages, GNSS-interference zone, port markers |
 | Simulation | Waypoint routes through the real TSS; per-vessel speed/course; time-lapse control (1×/60×/300×) |
 | Live AIS | `aisstream.io` WebSocket client; merges PositionReport + ShipStaticData into the same vessel model |
 | UI | Vessel list with type filters and search, events feed, vessel detail card, KPI strip, risk index |
